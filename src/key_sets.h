@@ -3,8 +3,7 @@
 // ---------------------------------------------------------------------------
 // Key sets: the player picks the Original keys, the New keys, or a custom set
 // saved by name. A set holds a combo for every rebindable key (the config
-// section "Keybinds", plus DumpProbe, which is registered but has no config
-// row). Blocking flags are not part of a set.
+// section "Keybinds"). Blocking flags are not part of a set.
 //
 // The active set is never stored. ActiveName compares the saved keys with every
 // set, so it stays right when a key is changed by hand in the config.

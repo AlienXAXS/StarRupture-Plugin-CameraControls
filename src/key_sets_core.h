@@ -19,9 +19,8 @@
 namespace CameraControls::KeySets::Core
 {
 	// One row per rebindable key: the config key (section "Keybinds"), and what
-	// the Original and New built-in sets bind it to. DumpProbe is the one key
-	// with no config schema row; it is still a registered key, so it is part of
-	// every set.
+	// the Original and New built-in sets bind it to. Every row has a config
+	// schema row; a key without one is not part of a set.
 	struct KeyDef
 	{
 		const char* key;
@@ -34,7 +33,6 @@ namespace CameraControls::KeySets::Core
 		{ "TogglePlayback",  "F8",          "F5"              },
 		{ "ToggleUI",        "F9",          "H"               },
 		{ "ExitPlayback",    "Escape",      "Escape"          },
-		{ "DumpProbe",       "Home",        "Ctrl+Shift+Home" },
 		{ "FlyForward",      "W",           "W"               },
 		{ "FlyBack",         "S",           "S"               },
 		{ "FlyLeft",         "A",           "A"               },

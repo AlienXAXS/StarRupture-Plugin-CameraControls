@@ -88,21 +88,20 @@ static Combos Altered(const char* key, const char* combo)
 static void TestTable()
 {
 	printf("table and built-ins\n");
-	Check(kKeyCount == 26, "26 keys");
-	Check(FindKey("DumpProbe") >= 0 && FindKey("Nope") == -1, "FindKey");
+	Check(kKeyCount == 25, "25 keys");
+	Check(FindKey("ToggleEditor") == 0 && FindKey("DumpProbe") == -1 && FindKey("Nope") == -1, "FindKey");
 	Check(BuiltIn(0).name == "Original" && BuiltIn(1).name == "New", "built-in names");
-	Check(BuiltIn(0).combos.size() == 26 && BuiltIn(1).combos.size() == 26, "built-ins cover every key");
+	Check(BuiltIn(0).combos.size() == 25 && BuiltIn(1).combos.size() == 25, "built-ins cover every key");
 
 	int differ = 0;
 	for (int i = 0; i < kKeyCount; ++i)
 		if (BuiltIn(0).combos[i] != BuiltIn(1).combos[i])
 			++differ;
-	Check(differ == 5, "New differs from Original on exactly five keys");
+	Check(differ == 4, "New differs from Original on exactly four keys");
 	Check(BuiltIn(1).combos[FindKey("ToggleEditor")] == "Ctrl+Shift+F7", "New ToggleEditor");
 	Check(BuiltIn(1).combos[FindKey("TogglePlayback")] == "F5", "New TogglePlayback");
 	Check(BuiltIn(1).combos[FindKey("ToggleUI")] == "H", "New ToggleUI");
 	Check(BuiltIn(1).combos[FindKey("InsertKeyframe")] == "Insert", "New InsertKeyframe");
-	Check(BuiltIn(1).combos[FindKey("DumpProbe")] == "Ctrl+Shift+Home", "New DumpProbe");
 
 	std::string error;
 	Check(Validate(BuiltIn(0).combos, error), "Original validates");
@@ -304,8 +303,8 @@ static void TestValidate()
 	Check(!Validate(dup, error) && error.find("FlyLeft") != std::string::npos, "duplicate combo");
 
 	dup = BuiltIn(0).combos;
-	dup[FindKey("ToggleEditor")] = "Shift+Ctrl+Home";
-	dup[FindKey("DumpProbe")]    = "Ctrl+Shift+HOME";
+	dup[FindKey("ToggleEditor")] = "Shift+Ctrl+F6";
+	dup[FindKey("ToggleUI")]     = "Ctrl+Shift+F6";
 	Check(!Validate(dup, error), "duplicate with modifiers in another order");
 
 	Combos esc = BuiltIn(0).combos;
