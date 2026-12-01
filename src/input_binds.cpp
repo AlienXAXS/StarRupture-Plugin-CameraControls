@@ -1,4 +1,5 @@
 #include "input_binds.h"
+#include "bind_shape.h"
 #include "editor_state.h"
 #include "plugin_config.h"
 #include "plugin_helpers.h"
@@ -148,55 +149,7 @@ namespace CameraControls::Input
 		// the user actually pressed. Derived from the *resolved* names rather than
 		// hard-coded against K, so it keeps holding after a rebind and covers any
 		// future pair.
-		constexpr unsigned kModShift = 1u << 0;
-		constexpr unsigned kModCtrl  = 1u << 1;
-		constexpr unsigned kModAlt   = 1u << 2;
-
-		struct BindShape
-		{
-			std::string baseKey;    // the bind name with modifier tokens stripped
-			unsigned    mods = 0;
-		};
-
 		BindShape g_shapes[kBindCount];
-
-		bool NamesEqual(const std::string& a, const std::string& b)
-		{
-			return a.size() == b.size() &&
-			       _stricmp(a.c_str(), b.c_str()) == 0;
-		}
-
-		// Splits "Shift+K" into { "K", kModShift }. Mirrors the loader's own
-		// `ParseComboString` -- same separator, same tokens, same case-insensitivity
-		// -- because the two have to agree about what a name means or the
-		// suppression will not line up with the dispatch it is compensating for.
-		BindShape ParseBindName(const std::string& name)
-		{
-			BindShape shape;
-
-			size_t start = 0;
-			while (start <= name.size())
-			{
-				const size_t plus  = name.find('+', start);
-				const size_t end   = (plus == std::string::npos) ? name.size() : plus;
-				const std::string token = name.substr(start, end - start);
-
-				if (NamesEqual(token, "ctrl") || NamesEqual(token, "control"))
-					shape.mods |= kModCtrl;
-				else if (NamesEqual(token, "shift"))
-					shape.mods |= kModShift;
-				else if (NamesEqual(token, "alt"))
-					shape.mods |= kModAlt;
-				else if (!token.empty())
-					shape.baseKey = token;
-
-				if (plus == std::string::npos)
-					break;
-				start = plus + 1;
-			}
-
-			return shape;
-		}
 
 		// The loader's `SampleCurrentModifiers`, reproduced exactly: same API, same
 		// sided virtual codes. A disagreement here would suppress a plain bind on a
