@@ -1813,9 +1813,8 @@ extern "C" {
 				LoadOptionsFromConfig(Get());
 			}
 
-			// Register first: it can move saved keys, and the overlay copies them.
-			Input::Register(self);
 			UI::Overlay::CacheKeybindNames();
+			Input::Register(self);
 			UI::Editor::Register(self);
 
 			if (self->hooks && self->hooks->World)
