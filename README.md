@@ -206,6 +206,8 @@ harmful:
 
 A person-sized marker is drawn at the stash point by default so you can see where it went.
 
+If you die or respawn while the editor is open, your new body is left where it spawned rather than being pulled back to where the editor opened.
+
 ### Locking health, food and water
 
 While the editor is open the plugin holds your health, food, water and the other vitals steady (the *Lock health, food and water* option).
@@ -257,6 +259,8 @@ WASD after a session.
 The plugin repairs it on the way out, and the repair is on by default (`[Editor] RestoreInputConfigs`). You should
 not have to do anything. If you ever do lose your keys, closing and re-opening the editor retries the repair.
 
+Camera and input settings, the HUD and the death guard are put back reliably after a respawn or world change; they retry until your character exists instead of giving up once.
+
 ### If something still will not respond
 
 Press **`Home`**. It writes a full snapshot of everything that can stop a character responding to input — the
@@ -294,6 +298,9 @@ After a game update that moves something the plugin reads, only the camera tool 
 ```bat
 msbuild StarRupture-Plugin-CameraControls.sln /p:Configuration="Client Release" /p:Platform=x64
 ```
+
+You can install and update Camera Controls from the mod loader's Browse list. To install by hand instead, build it
+and copy the DLL as described below.
 
 Output lands at `build\Client Release\Plugins\CameraControls.dll`. Copy it into the game's `Plugins\` directory
 alongside `dwmapi.dll` and launch. On first run `CameraControls.ini` is generated in `<game_dir>\Plugins\config\`.

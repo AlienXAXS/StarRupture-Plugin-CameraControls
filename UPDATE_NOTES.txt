@@ -1,3 +1,5 @@
 - The input diagnostics read the controller's cinematic bits from the loader's version object map, not a built-in offset
 - The field of view and viewport tools take their game values from the version map alone, with no built-in values
+- Fixed: dying or respawning while the camera editor is open no longer pulls your new body back to where the editor opened
+- Fixed: camera and input settings, the HUD and the death guard are put back reliably after a respawn or world change; they retry until your character exists instead of giving up once
 - You can now install and update it from the mod loader's Browse list.
