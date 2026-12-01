@@ -108,6 +108,9 @@
     <ClInclude Include="ui_properties.h">
       <Filter>UI</Filter>
     </ClInclude>
+    <ClInclude Include="ui_key_sets.h">
+      <Filter>UI</Filter>
+    </ClInclude>
     <ClInclude Include="ui_overlay.h">
       <Filter>UI</Filter>
     </ClInclude>
@@ -201,6 +204,9 @@
       <Filter>UI</Filter>
     </ClCompile>
     <ClCompile Include="ui_properties.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
+    <ClCompile Include="ui_key_sets.cpp">
       <Filter>UI</Filter>
     </ClCompile>
     <ClCompile Include="ui_overlay.cpp">

@@ -1,5 +1,6 @@
 #include "ui_properties.h"
 #include "ui_theme.h"
+#include "ui_key_sets.h"
 #include "project_io.h"
 #include "cameracontrols_fields.h"
 
@@ -1249,6 +1250,9 @@ namespace CameraControls::UI::Properties
 			               "rectangle and will vanish near the edges.");
 
 			ui->Spacing();
+
+			// --- Key sets ---------------------------------------------------------
+			KeySetsPanel::Render(ui);
 
 			// --- Safety -----------------------------------------------------------
 			ui->SeparatorText("Player safety");

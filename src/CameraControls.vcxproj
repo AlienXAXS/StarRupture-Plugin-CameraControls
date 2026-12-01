@@ -191,6 +191,7 @@
     <ClInclude Include="ui_editor.h" />
     <ClInclude Include="ui_timeline.h" />
     <ClInclude Include="ui_properties.h" />
+    <ClInclude Include="ui_key_sets.h" />
     <ClInclude Include="ui_overlay.h" />
     <ClInclude Include="ui_viewport.h" />
     <ClInclude Include="viewport_fit.h" />
@@ -225,6 +226,7 @@
     <ClCompile Include="ui_editor.cpp" />
     <ClCompile Include="ui_timeline.cpp" />
     <ClCompile Include="ui_properties.cpp" />
+    <ClCompile Include="ui_key_sets.cpp" />
     <ClCompile Include="ui_overlay.cpp" />
     <ClCompile Include="ui_viewport.cpp" />
     <ClCompile Include="viewport_fit.cpp" />
