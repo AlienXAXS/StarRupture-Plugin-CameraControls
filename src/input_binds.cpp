@@ -572,7 +572,7 @@ namespace CameraControls::Input
 		}
 		else
 		{
-			LOG_TRACE("Input: no keys were still held at teardown");
+			LOG_TRACE("Input: no keys were still held");
 		}
 
 		for (bool& held : g_held)
