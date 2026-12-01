@@ -22,6 +22,10 @@ namespace CameraControls::UI::KeySetsPanel
 		// ImGui wants a raw buffer for the name box.
 		char g_nameBuf[KeySets::Core::kMaxNameLen + 1] = {};
 
+		// True once the player has typed in the name box. Rename stays off
+		// until then, so it never runs on the suggested name.
+		bool g_nameEdited = false;
+
 		// The status line, re-read only when its counter moves.
 		unsigned    g_statusCounter = 0;
 		bool        g_statusSeen    = false;
@@ -67,7 +71,8 @@ namespace CameraControls::UI::KeySetsPanel
 		else if (!Contains(names, g_selected))
 		{
 			// Deleted or renamed away from here.
-			g_selected = names.empty() ? std::string() : names.front();
+			g_selected   = names.empty() ? std::string() : names.front();
+			g_nameEdited = false;
 		}
 
 		ui->AlignTextToFramePadding();
@@ -78,8 +83,11 @@ namespace CameraControls::UI::KeySetsPanel
 		{
 			for (const std::string& name : names)
 			{
-				if (ui->Selectable(name.c_str(), name == g_selected))
-					g_selected = name;
+				if (ui->Selectable(name.c_str(), name == g_selected) && name != g_selected)
+				{
+					g_selected   = name;
+					g_nameEdited = false;
+				}
 			}
 			ui->EndCombo();
 		}
@@ -98,23 +106,34 @@ namespace CameraControls::UI::KeySetsPanel
 		else
 		{
 			FullWidthItem(ui);
-			ui->InputTextWithHint("##keysetname", "Name for a set", g_nameBuf, sizeof(g_nameBuf));
+			if (ui->InputTextWithHint("##keysetname", "Name for a set", g_nameBuf, sizeof(g_nameBuf)))
+				g_nameEdited = true;
 
 			if (ui->SmallButton("Save as..."))
 			{
 				if (KeySets::SaveCurrent(g_nameBuf))
-					g_selected = g_nameBuf;
+				{
+					g_selected   = g_nameBuf;
+					g_nameEdited = false;
+					SetName(KeySets::SuggestName());
+				}
 			}
 			ItemTooltip(ui, "Save the keys as they are now under the name above.");
 
 			ui->SameLine(0.0f, 6.0f);
-			ui->BeginDisabled(builtIn);
+			ui->BeginDisabled(builtIn || !g_nameEdited);
 			if (ui->SmallButton("Rename"))
 			{
 				if (KeySets::Rename(g_selected, g_nameBuf))
-					g_selected = g_nameBuf;
+				{
+					g_selected   = g_nameBuf;
+					g_nameEdited = false;
+					SetName(KeySets::SuggestName());
+				}
 			}
+			ui->EndDisabled();
 			ui->SameLine(0.0f, 6.0f);
+			ui->BeginDisabled(builtIn);
 			if (ui->SmallButton("Delete"))
 				ui->OpenPopup("##confirmdeleteset", 0);
 			ui->EndDisabled();
@@ -127,6 +146,7 @@ namespace CameraControls::UI::KeySetsPanel
 				if (ui->Button("Delete"))
 				{
 					KeySets::Delete(g_selected);
+					g_nameEdited = false;
 					ui->CloseCurrentPopup();
 				}
 				ui->SameLine(0.0f, 6.0f);
