@@ -1,2 +1,2 @@
-- Version map: now gets its game data from the version object map (version map), so it keeps working after a game update. If an update moves something, only that feature turns off until the version map is updated.
+- Version map: now gets its game data from the version object map (version map), so it keeps working after a game update. If an update moves something, only what needs it turns off until the version map is updated, and ModLoader.log says what.
 - Fixes: dying or respawning with the camera editor open no longer pulls your new body back. Camera, input, HUD and death-guard settings come back after a respawn or world change.
