@@ -90,6 +90,24 @@ All of these are rebindable from the ModLoader's plugin config UI (or `CameraCon
 | `Space` | Preview play / pause |
 | `Home` | Write a diagnostic snapshot of the player's control state to the log (works any time, see below) |
 
+## Key sets
+
+A key set is a named list of keybinds. Two come built in:
+
+- **Original** is the keys in the table above: `F7`, `F8`, `F9` and `I`.
+- **New** changes four of them: `Ctrl+Shift+F7` opens the editor, `F5` runs playback, `H` hides the editor windows and
+  `Insert` inserts a keyframe. Every other key stays as it is.
+
+Nothing changes unless you pick a set yourself. To switch:
+
+1. Open the editor and click **Project** at the top of the right-hand panel.
+2. Scroll to **Key sets**. The first line shows the set in use.
+3. Pick a set in the list and press **Apply**. The keys change at once.
+
+To keep your own keys, change them on the loader's Config tab, then type a name and press **Save as...**. Your sets
+appear in the list after the built-in ones. **Rename** and **Delete** work on your own sets only. If the keys on the
+Config tab do not match any set, the first line reads "Custom (unsaved)".
+
 **On the timeline:** click a keyframe to select it, drag it to retime, double-click it to fly there, click a clip to
 select the segment, wheel to zoom about the cursor, middle-drag to pan. The `-60 … +60` nudge buttons move the
 selected keyframe by whole frames (at the project's frame rate — set that to 1 to nudge in seconds).
