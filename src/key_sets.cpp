@@ -118,6 +118,7 @@ namespace CameraControls::KeySets
 	{
 		const auto now = std::chrono::steady_clock::now();
 
+		unsigned counterBefore = 0;
 		{
 			std::lock_guard<std::mutex> lock(g_mutex);
 			if (g_activeValid && g_activeCounter == g_status.counter &&
@@ -125,6 +126,7 @@ namespace CameraControls::KeySets
 			{
 				return g_activeName;
 			}
+			counterBefore = g_status.counter;
 		}
 
 		// Read outside the lock; the config read is the slow part.
@@ -132,11 +134,18 @@ namespace CameraControls::KeySets
 
 		std::lock_guard<std::mutex> lock(g_mutex);
 		const std::string match = MatchName(g_store, live);
-		g_activeName    = match.empty() ? kCustomUnsaved : match;
-		g_activeCounter = g_status.counter;
-		g_activeAt      = now;
-		g_activeValid   = true;
-		return g_activeName;
+		const std::string name  = match.empty() ? kCustomUnsaved : match;
+
+		// An apply, save, rename or delete that ran during the read leaves
+		// the cache invalid so the next call reads the keys again.
+		if (counterBefore == g_status.counter)
+		{
+			g_activeName    = name;
+			g_activeCounter = counterBefore;
+			g_activeAt      = now;
+			g_activeValid   = true;
+		}
+		return name;
 	}
 
 	void RequestApply(const std::string& name)
