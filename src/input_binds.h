@@ -20,6 +20,16 @@ namespace CameraControls::Input
 	void Register(IPluginSelf* self);
 	void Unregister(IPluginSelf* self);
 
+	// Takes the keys off and puts them back from the saved config, after a key
+	// set has changed it. Both calls are safe to repeat: Register does nothing
+	// while the keys are registered and Unregister does nothing while they are
+	// not.
+	//
+	// Game thread only. It takes the state lock itself, so call it outside any
+	// lock the caller already holds. It does nothing on the server build, which
+	// has no input hooks.
+	void Rebind(IPluginSelf* self);
+
 	// Reads the mouse while the look button is held, converts it into the
 	// yaw/pitch deltas the fly camera consumes, and re-centres the cursor so it
 	// cannot wander off the window mid-shot.

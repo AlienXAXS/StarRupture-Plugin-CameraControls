@@ -4,6 +4,7 @@
 #include "plugin_config.h"
 #include "plugin_helpers.h"
 #include "cameracontrols_fields.h"
+#include "ui_overlay.h"
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -11,6 +12,7 @@
 #include <array>
 #include <cstdio>
 #include <cstring>
+#include <mutex>
 #include <string>
 #include <utility>
 #include <vector>
@@ -151,6 +153,15 @@ namespace CameraControls::Input
 		// future pair.
 		BindShape g_shapes[kBindCount];
 
+		// Guards g_shapes. Register replaces it while the loader may still run a
+		// callback it had already picked up, and ShadowedByCombo reads it from
+		// there. Never held across a call into the loader.
+		std::mutex g_shapesMutex;
+
+		// Set between a Register that registered the binds and the Unregister
+		// that takes them off again, so neither runs twice.
+		bool g_registered = false;
+
 		// The loader's `SampleCurrentModifiers`, reproduced exactly: same API, same
 		// sided virtual codes. A disagreement here would suppress a plain bind on a
 		// frame where the combo does not fire either, and the keypress would vanish.
@@ -176,6 +187,8 @@ namespace CameraControls::Input
 		// entirely and leave the key doing nothing at all.
 		bool ShadowedByCombo(int index)
 		{
+			std::lock_guard<std::mutex> shapesLock(g_shapesMutex);
+
 			const BindShape& mine = g_shapes[index];
 			if (mine.mods != 0 || mine.baseKey.empty())
 				return false;
@@ -618,17 +631,35 @@ namespace CameraControls::Input
 			return;
 		}
 
+		if (g_registered)
+		{
+			LOG_WARN("Input: keybinds are already registered -- Register ignored");
+			return;
+		}
+
 		auto* input = self->hooks->Input;
+
+		// A re-registration starts from nothing: no stale modifier key from the
+		// previous binds.
+		g_boostVK = 0;
+		g_crawlVK = 0;
 
 		// Resolve every name first, then register. The shadow test compares each
 		// bind against all the others, so it needs the whole table settled before
 		// the first callback can possibly fire.
+		BindShape shapes[kBindCount];
 		for (int i = 0; i < kBindCount; ++i)
 		{
 			char buffer[64] = {};
 			g_resolvedNames[i] = CameraControlsConfig::Config::GetKeybind(
 				kBinds[i].configKey, kBinds[i].fallback, buffer, sizeof(buffer));
-			g_shapes[i] = ParseBindName(g_resolvedNames[i]);
+			shapes[i] = ParseBindName(g_resolvedNames[i]);
+		}
+
+		{
+			std::lock_guard<std::mutex> shapesLock(g_shapesMutex);
+			for (int i = 0; i < kBindCount; ++i)
+				g_shapes[i] = shapes[i];
 		}
 
 		// Say which pairs collide, once, at startup. A user who has rebound
@@ -688,21 +719,19 @@ namespace CameraControls::Input
 		input->RegisterKeybind(EModKey::RightMouseButton, EModKeyEvent::Pressed,  &OnLookButton);
 		input->RegisterKeybind(EModKey::RightMouseButton, EModKeyEvent::Released, &OnLookButton);
 
+		g_registered = true;
 		LOG_INFO("Input: registered %d keybinds", kBindCount);
 	}
 
 	void Unregister(IPluginSelf* self)
 	{
-		if (!self || !self->hooks || !self->hooks->Input)
+		if (!g_registered || !self || !self->hooks || !self->hooks->Input)
 			return;
 
 		auto* input = self->hooks->Input;
 
 		for (int i = 0; i < kBindCount; ++i)
 		{
-			if (g_resolvedNames[i].empty())
-				continue;
-
 			input->UnregisterKeybindByName(g_resolvedNames[i].c_str(),
 			                               EModKeyEvent::Pressed, g_callbacks[i]);
 
@@ -715,6 +744,35 @@ namespace CameraControls::Input
 
 		input->UnregisterKeybind(EModKey::RightMouseButton, EModKeyEvent::Pressed,  &OnLookButton);
 		input->UnregisterKeybind(EModKey::RightMouseButton, EModKeyEvent::Released, &OnLookButton);
+
+		// The loader no longer holds the name strings once the binds are off.
+		for (std::string& name : g_resolvedNames)
+			name.clear();
+
+		g_registered = false;
+	}
+
+	void Rebind(IPluginSelf* self)
+	{
+		if (!self || !self->hooks || !self->hooks->Input)
+			return;
+
+		// The loader can still run a callback it had already picked up after
+		// Unregister returns, and a key pressed between Unregister and Register
+		// reaches no bind. Both are tolerated: every callback only reads the
+		// bind tables and sets flags, and the held keys are cleared below.
+		Unregister(self);
+
+		{
+			auto lock = Lock();
+			ReleaseAllKeys(Get());
+
+			// The HUD hints show the bound keys. They are read by the overlay
+			// under this same lock.
+			UI::Overlay::CacheKeybindNames();
+		}
+
+		Register(self);
 	}
 
 	void PumpModifierKeys()
