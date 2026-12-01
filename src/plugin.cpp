@@ -1128,7 +1128,7 @@ namespace
 
 	void TickEditor(State& state, double dt, double now)
 	{
-		// The ToggleUI key has to actually unregister the windows from rendering, not just
+		// F9 has to actually unregister the windows from rendering, not just
 		// make their callbacks return early -- an early return still leaves an
 		// empty titled box sitting on screen.
 		static bool s_windowsShown = true;
