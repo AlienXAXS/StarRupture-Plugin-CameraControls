@@ -22,21 +22,6 @@ namespace CameraControls::ProjectIO
 
 		std::string g_projectsDir;
 
-		// The plugin DLL's own directory, resolved from the address of a
-		// function inside it rather than a DllMain-captured HMODULE.
-		std::string ModuleDirectory()
-		{
-			HMODULE module = nullptr;
-			GetModuleHandleExA(
-				GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-				reinterpret_cast<LPCSTR>(&ModuleDirectory), &module);
-
-			char path[MAX_PATH] = {};
-			GetModuleFileNameA(module, path, MAX_PATH);
-
-			return std::filesystem::path(path).parent_path().string();
-		}
-
 		std::string PathFor(const std::string& name)
 		{
 			return g_projectsDir + "\\" + SanitizeName(name) + ".json";
@@ -64,6 +49,21 @@ namespace CameraControls::ProjectIO
 			try { target = it->get<T>(); }
 			catch (...) { /* wrong type in a hand-edited file -- keep the default */ }
 		}
+	}
+
+	// Resolved from the address of a function inside the DLL rather than a
+	// DllMain-captured HMODULE.
+	std::string ModuleDirectory()
+	{
+		HMODULE module = nullptr;
+		GetModuleHandleExA(
+			GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+			reinterpret_cast<LPCSTR>(&ModuleDirectory), &module);
+
+		char path[MAX_PATH] = {};
+		GetModuleFileNameA(module, path, MAX_PATH);
+
+		return std::filesystem::path(path).parent_path().string();
 	}
 
 	const std::string& ProjectsDirectory() { return g_projectsDir; }

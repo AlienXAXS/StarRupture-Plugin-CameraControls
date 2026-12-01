@@ -11,6 +11,7 @@
 #include "fov_override.h"
 #include "hud_visibility.h"
 #include "input_binds.h"
+#include "key_sets.h"
 #include "player_safeguard.h"
 #include "player_vitals.h"
 #include "project_io.h"
@@ -1495,6 +1496,10 @@ namespace
 		// the engine asserts IsInGameThread() but does not expose it to us.
 		g_gameThreadId.store(::GetCurrentThreadId(), std::memory_order_relaxed);
 
+		// A key set picked in the UI is applied here, on the game thread, before
+		// this tick takes the state lock (the re-bind takes it itself).
+		KeySets::ApplyPending(g_self);
+
 		const bool editorOn = CameraControlsFields::CameraEditor.On();
 
 		// Takes the state lock briefly on its own; must not run inside the
@@ -1815,6 +1820,7 @@ extern "C" {
 
 			UI::Overlay::CacheKeybindNames();
 			Input::Register(self);
+			KeySets::Init(ProjectIO::ModuleDirectory() + "\\config\\CameraControls-Presets.ini");
 			UI::Editor::Register(self);
 
 			if (self->hooks && self->hooks->World)
@@ -1932,6 +1938,7 @@ extern "C" {
 
 		TryStep("unregister widgets", [] { UI::Editor::Unregister(g_self); });
 		TryStep("unregister keybinds", [] { Input::Unregister(g_self); });
+		TryStep("release key sets",    [] { KeySets::Shutdown(); });
 
 		// ------------------------------------------------------------------
 		// Whatever is left that is safe from any thread. The input token is a

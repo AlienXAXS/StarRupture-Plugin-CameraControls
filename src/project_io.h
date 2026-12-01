@@ -23,6 +23,9 @@ namespace CameraControls::ProjectIO
 	// during PluginInit.
 	void Initialize();
 
+	// The plugin DLL's own directory.
+	std::string ModuleDirectory();
+
 	// Absolute path of the projects folder, for showing the user where their
 	// files went.
 	const std::string& ProjectsDirectory();

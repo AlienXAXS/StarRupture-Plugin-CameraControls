@@ -184,6 +184,9 @@
     <ClInclude Include="world_draw.h" />
     <ClInclude Include="world_func.h" />
     <ClInclude Include="input_binds.h" />
+    <ClInclude Include="bind_shape.h" />
+    <ClInclude Include="key_sets.h" />
+    <ClInclude Include="key_sets_core.h" />
     <ClInclude Include="ui_theme.h" />
     <ClInclude Include="ui_editor.h" />
     <ClInclude Include="ui_timeline.h" />
@@ -216,6 +219,8 @@
     <ClCompile Include="world_draw.cpp" />
     <ClCompile Include="world_func.cpp" />
     <ClCompile Include="input_binds.cpp" />
+    <ClCompile Include="key_sets.cpp" />
+    <ClCompile Include="key_sets_core.cpp" />
     <ClCompile Include="ui_theme.cpp" />
     <ClCompile Include="ui_editor.cpp" />
     <ClCompile Include="ui_timeline.cpp" />

@@ -87,6 +87,15 @@
     <ClInclude Include="input_binds.h">
       <Filter>Game</Filter>
     </ClInclude>
+    <ClInclude Include="bind_shape.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="key_sets.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="key_sets_core.h">
+      <Filter>Game</Filter>
+    </ClInclude>
     <ClInclude Include="ui_theme.h">
       <Filter>UI</Filter>
     </ClInclude>
@@ -174,6 +183,12 @@
       <Filter>Game</Filter>
     </ClCompile>
     <ClCompile Include="input_binds.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="key_sets.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="key_sets_core.cpp">
       <Filter>Game</Filter>
     </ClCompile>
     <ClCompile Include="ui_theme.cpp">
