@@ -192,9 +192,11 @@ namespace CameraControls::Hud
 		if (!g_hidden)
 			return;
 
-		// No HUD to reach yet: stay hidden so the caller tries again.
+		// The HUD flag was taken, so there is a HUD to put back: stay hidden
+		// until it can be reached, so the caller tries again. With no flag
+		// taken the layout widget alone is restored below.
 		SDK::AHUD* hud = FindHud();
-		if (!hud)
+		if (!hud && g_hudFlagTaken)
 			return;
 
 		try
