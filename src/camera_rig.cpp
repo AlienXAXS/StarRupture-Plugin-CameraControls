@@ -4,6 +4,7 @@
 #include "plugin_config.h"
 #include "plugin_helpers.h"
 #include "cameracontrols_fields.h"
+#include "object_ref.h"
 
 #include "Chimera_classes.hpp"   // UCrHeroComponent input-config binding
 #include "Engine_classes.hpp"
@@ -21,7 +22,7 @@ namespace CameraControls::Rig
 
 		// Survive ForgetWorldState so Deactivate can still restore the view
 		// after it has dropped the camera pointer.
-		SDK::AActor*  g_previousTargetAtActivate = nullptr;
+		ObjectRef<SDK::AActor> g_previousTargetAtActivate;
 
 		// Where the player was looking the instant the editor was opened.
 		// Handing the view target back is not enough on its own: the pawn's
@@ -288,7 +289,7 @@ namespace CameraControls::Rig
 		// Nothing left to hand back to.
 		g_deactivatePending        = false;
 		g_inputModePending         = false;
-		g_previousTargetAtActivate = nullptr;
+		g_previousTargetAtActivate.Reset();
 		g_haveControlRotation      = false;
 		g_touchedStreamingSource   = false;
 	}
@@ -482,12 +483,12 @@ namespace CameraControls::Rig
 
 			// Remember what the player was looking through so ExitEditor can put
 			// it back -- normally the pawn, but not necessarily (drone, vehicle).
-			g_previousTargetAtActivate  = pc->GetViewTarget();
+			g_previousTargetAtActivate.Set(pc->GetViewTarget());
 			g_controlRotationAtActivate = pc->GetControlRotation();
 			g_haveControlRotation       = true;
 
 			LOG_DEBUG("Rig: previous view target %p, control rotation pitch %.1f yaw %.1f roll %.1f",
-			          static_cast<void*>(g_previousTargetAtActivate),
+			          static_cast<void*>(g_previousTargetAtActivate.Get()),
 			          g_controlRotationAtActivate.Pitch,
 			          g_controlRotationAtActivate.Yaw,
 			          g_controlRotationAtActivate.Roll);
@@ -586,7 +587,9 @@ namespace CameraControls::Rig
 			SDK::UWorld* world = GetWorld();
 			SDK::APlayerController* pc = GetLocalController(world);
 
-			if (!pc || (!g_previousTargetAtActivate && !pc->Pawn))
+			SDK::AActor* remembered = g_previousTargetAtActivate.Get();
+
+			if (!pc || (!remembered && !pc->Pawn))
 			{
 				pending = true;
 			}
@@ -601,13 +604,13 @@ namespace CameraControls::Rig
 
 				// Prefer the remembered target, but fall back to the current pawn
 				// if it died or was replaced while the editor was open.
-				SDK::AActor* restore = g_previousTargetAtActivate;
+				SDK::AActor* restore = remembered;
 				if (!restore)
 					restore = static_cast<SDK::AActor*>(pc->Pawn);
 
 				LOG_DEBUG("Rig: restoring view target to %p (remembered %p, pawn %p)",
 				          static_cast<void*>(restore),
-				          static_cast<void*>(g_previousTargetAtActivate),
+				          static_cast<void*>(remembered),
 				          static_cast<void*>(pc->Pawn));
 
 				{
@@ -618,7 +621,8 @@ namespace CameraControls::Rig
 					// Put the aim back after the view target, not before -- the
 					// camera manager re-reads the control rotation when the
 					// target changes, so setting it first is simply discarded.
-					if (g_haveControlRotation)
+					// Not onto a respawned body: that aim belongs to the old one.
+					if (g_haveControlRotation && remembered)
 						pc->SetControlRotation(g_controlRotationAtActivate);
 				}
 			}
@@ -640,7 +644,7 @@ namespace CameraControls::Rig
 		}
 
 		// Never kept past this tick; a retry aims at the pawn of that moment.
-		g_previousTargetAtActivate = nullptr;
+		g_previousTargetAtActivate.Reset();
 
 		if (pending)
 		{

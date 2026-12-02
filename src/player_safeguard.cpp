@@ -1,6 +1,7 @@
 #include "player_safeguard.h"
 #include "plugin_helpers.h"
 #include "cameracontrols_fields.h"
+#include "object_ref.h"
 
 #include "Engine_classes.hpp"
 #include "Chimera_classes.hpp"
@@ -49,6 +50,9 @@ namespace CameraControls::Safeguard
 		bool         g_releasePending = false;
 		SDK::FVector g_stashLocation{};
 		SDK::AActor* g_habitat = nullptr;
+		// The body Engage stashed. After a death and respawn the local character
+		// is a different one, which must be left where the game put it.
+		ObjectRef<SDK::ACharacter> g_stashedBody;
 
 		// --- Restore verification --------------------------------------------
 		//
@@ -193,6 +197,7 @@ namespace CameraControls::Safeguard
 		g_engaged        = false;
 		g_releasePending = false;
 		g_habitat        = nullptr;
+		g_stashedBody.Reset();
 		g_snapshot       = Snapshot{};
 		g_restoreRetries = 0;
 	}
@@ -252,6 +257,7 @@ namespace CameraControls::Safeguard
 			g_holdWarned      = false;
 			g_drifted         = false;
 			g_engaged         = true;
+			g_stashedBody.Set(character);
 
 			SDK::FHitResult hit{};
 			character->K2_SetActorLocation(g_stashLocation, false, &hit, true);
@@ -297,6 +303,10 @@ namespace CameraControls::Safeguard
 
 		SDK::ACharacter* character = GetLocalCharacter();
 		if (!character)
+			return;
+
+		// A respawned body is not ours to pin or drag to the stash.
+		if (g_stashedBody.Get() != character)
 			return;
 
 		try
@@ -376,8 +386,12 @@ namespace CameraControls::Safeguard
 			return;
 		}
 
-		// A release that had to wait may be looking at a different body, such as
-		// a respawn, which must stay where it is.
+		// A different body, such as a respawn, must stay where it is: no teleport
+		// and no movement or gravity restore from the old body's snapshot.
+		const bool otherBody = character && g_snapshot.valid && g_stashedBody.Get() != character;
+
+		// A release that had to wait for the same body may find it moved off the
+		// stash, which is then left where it is too.
 		const bool deferred = g_releasePending;
 
 		// Captured before ForgetWorldState wipes them, so the retry pass below
@@ -388,7 +402,11 @@ namespace CameraControls::Safeguard
 
 		try
 		{
-			if (character && g_snapshot.valid)
+			if (otherBody)
+			{
+				LOG_INFO("Safeguard: the local body is not the one that was stashed -- leaving it where it is");
+			}
+			else if (character && g_snapshot.valid)
 			{
 				if (character->CharacterMovement)
 				{
