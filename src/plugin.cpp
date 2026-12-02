@@ -1483,7 +1483,6 @@ namespace
 		ExitEditor(state, now);
 		ResumePausedRupture();
 		ReleaseInput();
-		Input::ReleaseAllKeys(state);
 		PumpRestores();
 	}
 
