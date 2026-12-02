@@ -1,7 +1,7 @@
 # Camera Controls
 
 A keyframe camera timeline for [StarRupture](https://store.steampowered.com/app/1750870/StarRupture/), built as a
-[StarRupture ModLoader](https://github.com/AlienXAXS/StarRupture-ModLoader) plugin.
+[StarRupture ModLoader](https://github.com/StarRupture-ModLoader/StarRupture-ModLoader) plugin.
 
 Fly a free camera around your base, drop keyframes wherever you want the shot to pass through, then scrub, tune and
 play the whole move back — the way you would cut a camera move in DaVinci Resolve, except the timeline drives the
@@ -282,14 +282,14 @@ the two disagreeing is one of the specific things worth catching.
 
 ## Requirements
 
-- StarRupture with [ModLoader](https://github.com/AlienXAXS/StarRupture-ModLoader) **v1.23.0 or later** (interface v73).
+- StarRupture with [ModLoader](https://github.com/StarRupture-ModLoader/StarRupture-ModLoader) **v1.23.0 or later** (interface v73).
   Three loader-side changes were made for this plugin: `hooks->HUD->DebugDraw` (v50) draws the in-world path,
   `AcquireInputPassthrough` (v51) is the cooperative input mode, and `GetMouseWheel` (v52) is what the timeline zooms
   with. v52 also fixed a keybind bug where binding a bare `LeftShift`/`LeftControl` never fired, because Windows
   reports those as the generic `VK_SHIFT`/`VK_CONTROL` and the loader's key table only held the sided codes.
 - Visual Studio 2022 (MSVC v143, C++20) to build.
-- [StarRupture-Game-SDK](https://github.com/AlienXAXS/StarRupture-Game-SDK) and
-  [StarRupture-Plugin-SDK](https://github.com/AlienXAXS/StarRupture-Plugin-SDK) as sibling checkouts.
+- [StarRupture-Game-SDK](https://github.com/StarRupture-ModLoader/StarRupture-Game-SDK) and
+  [StarRupture-Plugin-SDK](https://github.com/StarRupture-ModLoader/StarRupture-Plugin-SDK) as sibling checkouts.
 
 After a game update that moves something the plugin reads, only the camera tool that depends on it switches off; the rest keeps working.
 
@@ -327,7 +327,7 @@ This is a client-only plugin — there is no camera to drive on a dedicated serv
 
 ## Reporting Bugs
 
-Found a bug? [Report it on GitHub](https://github.com/AlienXAXS/StarRupture-Plugin-CameraControls/issues) and attach your `ModLoader.log` (in `<game>\StarRupture\Binaries\Win64\ModLoader\Logs\`).
+Found a bug? [Report it on GitHub](https://github.com/StarRupture-ModLoader/StarRupture-Plugin-CameraControls/issues) and attach your `ModLoader.log` (in `<game>\StarRupture\Binaries\Win64\ModLoader\Logs\`).
 
 ## Credits
 
