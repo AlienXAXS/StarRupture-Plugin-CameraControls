@@ -24,6 +24,11 @@ namespace CameraControls::Rig
 		// after it has dropped the camera pointer.
 		ObjectRef<SDK::AActor> g_previousTargetAtActivate;
 
+		// The pawn the player controlled when the editor opened. A dead body can
+		// outlive a respawn, so the saved target alone cannot tell whether the
+		// player is still in the same body.
+		ObjectRef<SDK::AActor> g_pawnAtActivate;
+
 		// Where the player was looking the instant the editor was opened.
 		// Handing the view target back is not enough on its own: the pawn's
 		// control rotation is still whatever it was left at, so without this
@@ -290,6 +295,7 @@ namespace CameraControls::Rig
 		g_deactivatePending        = false;
 		g_inputModePending         = false;
 		g_previousTargetAtActivate.Reset();
+		g_pawnAtActivate.Reset();
 		g_haveControlRotation      = false;
 		g_touchedStreamingSource   = false;
 	}
@@ -484,6 +490,7 @@ namespace CameraControls::Rig
 			// Remember what the player was looking through so ExitEditor can put
 			// it back -- normally the pawn, but not necessarily (drone, vehicle).
 			g_previousTargetAtActivate.Set(pc->GetViewTarget());
+			g_pawnAtActivate.Set(static_cast<SDK::AActor*>(pc->Pawn));
 			g_controlRotationAtActivate = pc->GetControlRotation();
 			g_haveControlRotation       = true;
 
@@ -602,11 +609,13 @@ namespace CameraControls::Rig
 					          g_streamingSourceWasEnabled ? "on" : "off");
 				}
 
-				// Prefer the remembered target, but fall back to the current pawn
-				// if it died or was replaced while the editor was open.
-				SDK::AActor* restore = remembered;
-				if (!restore)
-					restore = static_cast<SDK::AActor*>(pc->Pawn);
+				// Prefer the remembered target, but use the current pawn if the
+				// player changed bodies while the editor was open (the old body
+				// may still exist, dead).
+				SDK::AActor* pawn = static_cast<SDK::AActor*>(pc->Pawn);
+				const bool pawnChanged = pawn && pawn != g_pawnAtActivate.Get();
+				const bool useRemembered = remembered && !pawnChanged;
+				SDK::AActor* restore = useRemembered ? remembered : pawn;
 
 				LOG_DEBUG("Rig: restoring view target to %p (remembered %p, pawn %p)",
 				          static_cast<void*>(restore),
@@ -622,7 +631,7 @@ namespace CameraControls::Rig
 					// camera manager re-reads the control rotation when the
 					// target changes, so setting it first is simply discarded.
 					// Not onto a respawned body: that aim belongs to the old one.
-					if (g_haveControlRotation && remembered)
+					if (g_haveControlRotation && useRemembered)
 						pc->SetControlRotation(g_controlRotationAtActivate);
 				}
 			}
@@ -645,6 +654,7 @@ namespace CameraControls::Rig
 
 		// Never kept past this tick; a retry aims at the pawn of that moment.
 		g_previousTargetAtActivate.Reset();
+		g_pawnAtActivate.Reset();
 
 		if (pending)
 		{
