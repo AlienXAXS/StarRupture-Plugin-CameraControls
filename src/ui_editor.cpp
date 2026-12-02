@@ -302,10 +302,13 @@ namespace CameraControls::UI::Editor
 			char current[32], length[32], readout[128];
 			FormatTime(state.playhead, current, sizeof(current));
 			FormatTime(total, length, sizeof(length));
-			snprintf(readout, sizeof(readout), "%s / %s%s", current, length,
-			         CameraControlsFields::PathPlayback.On()
-			             ? "" : "   Playback is turned off right now");
+			snprintf(readout, sizeof(readout), "%s / %s", current, length);
 			TextColored(ui, kPlayhead, readout);
+			if (!CameraControlsFields::PathPlayback.On())
+			{
+				ui->SameLine(0.0f, -1.0f);
+				ui->TextDisabled("Playback is turned off right now");
+			}
 
 			// --- Capture ------------------------------------------------------
 			ui->SameLine(0.0f, 18.0f);
