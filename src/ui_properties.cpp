@@ -199,7 +199,7 @@ namespace CameraControls::UI::Properties
 
 			const bool fovOn = CameraControlsFields::FovControl.On();
 			FullWidthItem(ui);
-			ui->BeginDisabled(!fovOn || !state.fovSupported);
+			ui->BeginDisabled(!fovOn);
 			if (ui->SliderFloat("##fov", &key.fov, 5.0f, 170.0f, "FOV  %.1f deg"))
 			{
 				state.dirty = true;
