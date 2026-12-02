@@ -61,8 +61,6 @@ static PluginInfo s_pluginInfo = {
 	PLUGIN_MAP_MIGRATED
 };
 
-PLUGIN_EXPORT_HOST_INFO()
-
 namespace
 {
 	constexpr const char* kWorldName = "ChimeraMain";
