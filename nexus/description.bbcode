@@ -222,11 +222,15 @@ The character is frozen and moved far below the terrain into a protected habitat
 
 When you leave the editor, your character is returned to their original position and their previous movement state is restored.
 
+If you die or respawn while the editor is open, your new body is left where it spawned instead of being pulled back to where the editor opened.
+
 The camera itself does not follow the character. The game's world streaming follows the active camera view, allowing you to film distant areas without dragging your character through the shot.
 
 The plugin also protects the player from several causes of instant death while filming, including world bounds, damage and certain hazard/kill triggers.
 
 These protections are restored when you leave the editor.
+
+Camera and input settings, the HUD and the death guard are put back reliably after a respawn or world change. They retry until your character exists instead of giving up once.
 
 [line]
 
@@ -275,6 +279,8 @@ The plugin requires ModLoader v1.23.0 or later for its camera path rendering, co
 [line]
 
 [size=5][b]Installation[/b][/size]
+
+You can now install and update it from the mod loader's Browse list.
 
 [list=1]
 [*]Download the latest release from the [b]Files[/b] tab.
